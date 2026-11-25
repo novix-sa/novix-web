@@ -1,7 +1,8 @@
 /* Medición del sitio: Google Analytics 4 y seguimiento de Clientify, con consentimiento de cookies.
    Se carga en el <head> de cada página, antes que el formulario de Clientify.
 
-   - GA4 solo se carga si la persona acepta las cookies (Google Consent Mode v2).
+   - GA4 mide desde que entra la persona; el aviso de cookies le da la opción de rechazar (Google Consent Mode v2).
+     Si rechaza, no se carga GA4 y se borran sus cookies de Analytics.
    - El seguimiento de Clientify (CRM) se carga siempre.
    - Al enviarse el formulario de Clientify se manda "generate_lead" a GA4.
    - Novix no usa el Pixel de Meta: se bloquea la copia que intenta cargar el formulario de Clientify.
@@ -31,10 +32,11 @@
   w.dataLayer = w.dataLayer || [];
   function gtag() { w.dataLayer.push(arguments); }
   w.gtag = gtag;
+  var rechazo = stored() === 'rechazadas';
   gtag('consent', 'default', {
-    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
-    analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted',
-    wait_for_update: 500
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',   // sin publicidad
+    analytics_storage: rechazo ? 'denied' : 'granted',
+    functionality_storage: 'granted', security_storage: 'granted'
   });
 
   var gaLoaded = false, granted = false;
@@ -82,10 +84,20 @@
   /* ---------- Consentimiento ---------- */
   function grant() {
     granted = true;
-    gtag('consent', 'update', { analytics_storage: 'granted' });   // sin publicidad: los permisos de anuncios quedan denegados
+    gtag('consent', 'update', { analytics_storage: 'granted' });
     loadGA();
   }
-  if (stored() === 'aceptadas') grant();
+  function borrarCookiesGA() {
+    d.cookie.split(';').forEach(function (c) {
+      var n = c.split('=')[0].trim();
+      if (!/^_ga/.test(n)) return;
+      var dom = location.hostname.replace(/^www\./, '');
+      ['', '; domain=' + dom, '; domain=.' + dom].forEach(function (x) {
+        d.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + x;
+      });
+    });
+  }
+  if (!rechazo) grant();          // se mide salvo que la persona haya rechazado
 
   /* ---------- Seguimiento de Clientify (CRM) ---------- */
   if (live && typeof w.trackerCode === 'undefined') {
@@ -100,11 +112,11 @@
 
   /* ---------- Banner de cookies ---------- */
   var TXT = {
-    es: { msg: 'Usamos cookies de Google Analytics para medir las visitas y mejorar el sitio. Solo las activamos si nos das tu permiso.',
+    es: { msg: 'Usamos cookies de Google Analytics para medir las visitas y mejorar el sitio. Si lo prefiere, puede rechazarlas.',
           ok: 'Aceptar', no: 'Rechazar', label: 'Aviso de cookies', pref: 'Configurar cookies' },
-    en: { msg: 'We use Google Analytics cookies to measure visits and improve the site. We only turn them on with your permission.',
+    en: { msg: 'We use Google Analytics cookies to measure visits and improve the site. You can decline them if you prefer.',
           ok: 'Accept', no: 'Decline', label: 'Cookie notice', pref: 'Cookie settings' },
-    pt: { msg: 'Usamos cookies do Google Analytics para medir as visitas e melhorar o site. Só os ativamos com a sua permissão.',
+    pt: { msg: 'Usamos cookies do Google Analytics para medir as visitas e melhorar o site. Se preferir, você pode recusá-los.',
           ok: 'Aceitar', no: 'Recusar', label: 'Aviso de cookies', pref: 'Configurar cookies' }
   };
 
@@ -118,8 +130,11 @@
     b.querySelector('.cb-txt').textContent = t.msg;
     b.querySelector('.cb-ok').textContent = t.ok;
     b.querySelector('.cb-no').textContent = t.no;
-    b.querySelector('.cb-ok').onclick = function () { store('aceptadas'); b.remove(); grant(); };
-    b.querySelector('.cb-no').onclick = function () { store('rechazadas'); b.remove(); if (granted) location.reload(); };
+    b.querySelector('.cb-ok').onclick = function () { store('aceptadas'); b.remove(); if (!granted) grant(); };
+    b.querySelector('.cb-no').onclick = function () {
+      store('rechazadas'); b.remove();
+      if (granted) { gtag('consent', 'update', { analytics_storage: 'denied' }); borrarCookiesGA(); location.reload(); }
+    };
     d.body.appendChild(b);
   }
 
