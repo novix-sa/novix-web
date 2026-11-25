@@ -122,8 +122,17 @@ def main():
         f = os.path.join(blog, d, 'index.html')
         if os.path.exists(f) and 'generar-paginas-blog.py' in open(f, encoding='utf-8').read(2000):
             urls.append(DOMINIO + 'blog/' + d + '/')
-    xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    xml += ['  <url><loc>%s</loc></url>' % html.escape(u) for u in urls]
+    # cada dirección en sus tres idiomas, con los enlaces entre versiones (hreflang)
+    def variantes(u):
+        sep = '&' if '?' in u else '?'
+        return [('es', u), ('en', u + sep + 'lang=en'), ('pt', u + sep + 'lang=pt'), ('x-default', u)]
+    xml = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for u in urls:
+        vs = variantes(u)
+        alts = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (h, html.escape(x)) for h, x in vs)
+        for h, x in vs[:3]:
+            xml.append('  <url><loc>%s</loc>%s</url>' % (html.escape(x), alts))
     xml.append('</urlset>')
     open(os.path.join(RAIZ, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write('\n'.join(xml) + '\n')
     open(os.path.join(RAIZ, 'robots.txt'), 'w', encoding='utf-8', newline='\n').write(

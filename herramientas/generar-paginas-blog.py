@@ -43,8 +43,10 @@ def main():
         s = s.replace('href="#main"', 'href="blog/%s/#main"' % slug).replace('href="#"', 'href="blog/%s/#"' % slug)
         destino = os.path.join(carpeta, slug)
         os.makedirs(destino, exist_ok=True)
-        with open(os.path.join(destino, 'index.html'), 'w', encoding='utf-8', newline='') as o:
+        final = os.path.join(destino, 'index.html')
+        with open(final + '.tmp', 'w', encoding='utf-8', newline='') as o:
             o.write(s)
+        os.replace(final + '.tmp', final)
     # borrar páginas de artículos que ya no existen
     for d in os.listdir(carpeta):
         ruta = os.path.join(carpeta, d)
@@ -54,6 +56,11 @@ def main():
             shutil.rmtree(ruta)
             print('borrada', d)
     print('páginas generadas:', len(slugs))
+    # etiquetas para compartir e idiomas de cada artículo
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('etiquetas', os.path.join(RAIZ, 'herramientas', 'generar-etiquetas.py'))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    m.main(solo_blog=True)
 
 
 if __name__ == '__main__':

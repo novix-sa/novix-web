@@ -97,6 +97,7 @@
   function setLang(l) {
     if (LANGS.indexOf(l) < 0) return;
     lang = l; store(l); document.documentElement.lang = l;
+    canonical();
     apply();
   }
 
@@ -121,7 +122,17 @@
     a.setAttribute('href', href + (href.indexOf('?') >= 0 ? '&' : '?') + 'lang=' + lang + hash);
   }, true);
 
+  // Dirección principal (canonical) según el idioma que se ve, tomada de las etiquetas hreflang de la página.
+  function canonical() {
+    var alt = document.querySelector('link[rel="alternate"][hreflang="' + lang + '"]');
+    if (!alt) return;
+    var c = document.querySelector('link[rel="canonical"]');
+    if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); }
+    c.href = alt.href;
+  }
+
   function start() {
+    canonical();
     apply();
     reveal();
     // Traducir también lo que la página agrega después (carrusel, historias, blog).
