@@ -1096,9 +1096,16 @@ document.documentElement.classList.add('js');
     var base='assets/img/clientes/';
     var files={'Arcor':'arcor','Nestlé':'nestle-1','Pirelli':'pirelli-1','Coca-Cola Andina':'coca-cola-andina','Naturgy':'naturgy','Renault':'renault-1','Adere':'adere','AIR-E':'air-e','Alpura':'alpura','B2W':'b2w','Canal de Panamá':'canal-de-panama','Carrefour Banco':'carrefour-banco','Cellera Farma':'cellera-farma','CGE':'cge','Comgas':'comgas','Dulcor':'dulcor','EDEN':'eden','EDP':'edp','Enel':'enel','Ensa':'ensa','Ersep':'ersep','Eurofarma':'eurofarma','Gas Brasiliano':'gas-brasiliano','Gasnor':'gasnor','Global Bank':'global-bank','Ilumno':'ilumno','InterCement':'intercement','Konecta':'konecta','Leão':'leao','MIT':'manzanillo-internacional-terminal-mit','MetroGas':'metrogas','Nivea':'nivea-1','TGS':'tgs-1','TIP':'tip-1','UIP':'uip-1'};
     var clients=Object.keys(files);
+    // a dónde lleva cada logo: su historia en Novix o, si no tiene, su sitio web (sin enlace si no está confirmado)
+    var historia={'Arcor':'arcor','Nestlé':'nestle','Coca-Cola Andina':'coca-cola-andina','Naturgy':'naturgy','Alpura':'alpura','Canal de Panamá':'canal-de-panama','Comgas':'comgas','EDP':'edp','Global Bank':'global-bank','Ilumno':'ilumno','MIT':'mit'};
+    var web={'Pirelli':'https://www.pirelli.com','Renault':'https://www.renault.com.ar','Adere':'https://adere.com/pt','AIR-E':'https://www.air-e.com','B2W':'https://www.americanas.com.br','Carrefour Banco':'https://carrefourbanco.com.ar','Cellera Farma':'https://cellerafarma.com.br','CGE':'https://www.cge.cl','Dulcor':'https://dulcoralimentos.com.ar','EDEN':'https://www.edensa.com.ar','Enel':'https://www.enel.com','Ensa':'https://ensa.com.pa','Ersep':'https://ersep.cba.gov.ar','Eurofarma':'https://eurofarma.com.br','Gas Brasiliano':'https://necta.com.br','Gasnor':'https://www.naturgynoa.com.ar','InterCement':'https://www.intercement.com','Konecta':'https://konecta.com','MetroGas':'https://www.metrogas.com.ar','Nivea':'https://www.nivea.com.ar','TGS':'https://www.tgs.com.ar','TIP':'https://www.tipmexico.com','UIP':'https://uip.edu.pa'};
     clients.concat(clients).forEach(function(c,i){
-      var d=document.createElement('div');d.className='logo-item';
-      if(i>=clients.length)d.setAttribute('aria-hidden','true');
+      var d;
+      if(historia[c]){d=document.createElement('a');d.href='historias-de-clientes.html#t-'+historia[c];d.title=c;}
+      else if(web[c]){d=document.createElement('a');d.href=web[c];d.target='_blank';d.rel='noopener';d.title=c;}
+      else d=document.createElement('div');
+      d.className='logo-item';
+      if(i>=clients.length){d.setAttribute('aria-hidden','true');d.tabIndex=-1;}
       var im=new Image();im.alt=c;im.loading='lazy';im.src=base+files[c]+'-150x150.png';
       im.onerror=function(){var t=document.createElement('span');t.className='logo-text';t.textContent=c;d.replaceChild(t,im);};
       d.appendChild(im);mq.appendChild(d);

@@ -842,6 +842,10 @@ document.documentElement.classList.add('js');
     });
     $('.dlg-close',dlg).addEventListener('click',function(){dlg.close();});
     dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
+    // historias-de-clientes.html#t-<cliente> abre directamente la historia de ese cliente (enlaces de la tira de logos)
+    var abrir=location.hash.match(/^#(t-[a-z0-9-]+)$/);
+    var st=abrir&&$('.story[data-story="'+abrir[1]+'"]');
+    if(st){st.scrollIntoView({block:'center'});setTimeout(function(){st.click();},300);}
   }
 
   // contact form (demo)
