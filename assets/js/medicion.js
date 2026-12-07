@@ -110,6 +110,33 @@
     w.ana('trackPageview');
   }
 
+  /* ---------- Formulario de Clientify: se carga recién cuando la persona se acerca a él ----------
+     Hace lo mismo que el código de Clientify (superforms/script/<id>.js), pero sin document.write, para que
+     el formulario (más de 2 MB) no frene la carga de la página. */
+  function cargarFormulario(caja) {
+    if (caja.getAttribute('data-cargado')) return;
+    caja.setAttribute('data-cargado', '1');
+    var id = FORMS[lang()];
+    var rnd = ''; for (var i = 0; i < 5; i++) rnd += 'abcdefghijklmnopqrstuvw'.charAt(Math.floor(Math.random() * 23));
+    var n = 0;
+    try { var u = localStorage.getItem('unid'); n = u != null ? Number(u) + 1 : 0; localStorage.setItem('unid', n); } catch (e) {}
+    var lugar = d.createElement('div'); lugar.id = '_form_embedformselectorc' + rnd; caja.appendChild(lugar);
+    var d1 = d.createElement('div'); d1.id = '17491'; d1.className = 'id1' + rnd; d.body.appendChild(d1);
+    var d2 = d.createElement('div'); d2.id = id; d2.className = 'id2' + rnd; d.body.appendChild(d2);
+    var s = d.createElement('script'); s.async = false; s.type = 'text/javascript'; s.className = 'loadjs'; s.id = n;
+    s.src = 'https://api.clientify.net/static/js/superformbuilderembedv2/launcher/clientify_regularembed.js?' + rnd;
+    realAppend.call(d.head, s);
+  }
+  function formularios() {
+    var cajas = d.querySelectorAll('.cf-form[data-clientify]');
+    if (!cajas.length) return;
+    if (!('IntersectionObserver' in w)) { cajas.forEach(cargarFormulario); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); cargarFormulario(e.target); } });
+    }, { rootMargin: '800px 0px' });
+    cajas.forEach(function (c) { io.observe(c); });
+  }
+
   /* ---------- Banner de cookies ---------- */
   var TXT = {
     es: { msg: 'Usamos cookies de Google Analytics para medir las visitas y mejorar el sitio. Si lo prefiere, puede rechazarlas.',
@@ -155,6 +182,7 @@
   function start() {
     var st = d.createElement('style'); st.textContent = css; d.head.appendChild(st);
     prefsLink();
+    formularios();
     var v = stored();
     if (v !== 'aceptadas' && v !== 'rechazadas') banner();
   }

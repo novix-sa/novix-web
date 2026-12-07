@@ -1,8 +1,20 @@
 /* Traducción del sitio (ES → EN / PT).
    Los textos traducidos están en assets/js/i18n-data.js: window.NOVIX_I18N = {en:{"texto en español":"traducción"}, pt:{...}}.
    - El idioma sale de ?lang=en|pt; si no está, del último idioma elegido (se recuerda en el navegador).
-   - Se carga en el <head> de cada página, antes del contenido. */
+   - Se carga en el <head> de cada página, antes del contenido.
+   - Las traducciones (i18n-data.js) se descargan solo si hace falta inglés o portugués. */
 (function () {
+  var DATA_SRC = (document.currentScript && document.currentScript.src || 'assets/js/i18n.js').replace(/i18n\.js(\?.*)?$/, 'i18n-data.js');
+  var dataCbs = [], dataLoading = false;
+  function loadData(cb) {
+    if (window.NOVIX_I18N) { cb(); return; }
+    dataCbs.push(cb);
+    if (dataLoading) return;
+    dataLoading = true;
+    var s = document.createElement('script'); s.async = true; s.src = DATA_SRC;
+    s.onload = s.onerror = function () { var c = dataCbs; dataCbs = []; c.forEach(function (f) { f(); }); };
+    document.head.appendChild(s);
+  }
   var LANGS = ['es', 'en', 'pt'];
   var KEY = 'novix-lang';
 
@@ -29,7 +41,8 @@
     hide.id = 'i18n-hide';
     hide.textContent = 'body{visibility:hidden}';
     document.head.appendChild(hide);
-    setTimeout(reveal, 1500); // por las dudas, nunca dejar la página oculta
+    setTimeout(reveal, 2500); // por las dudas, nunca dejar la página oculta
+    loadData(function () {});  // empezar a descargar las traducciones ya
   }
   function reveal() { var h = document.getElementById('i18n-hide'); if (h) h.remove(); }
 
@@ -98,7 +111,7 @@
     if (LANGS.indexOf(l) < 0) return;
     lang = l; store(l); document.documentElement.lang = l;
     canonical();
-    apply();
+    if (l === 'es') apply(); else loadData(apply);
   }
 
   // Recordar el idioma cuando se toca ES / EN / PT (la página después recarga o, en el blog, se redibuja).
@@ -133,8 +146,8 @@
 
   function start() {
     canonical();
-    apply();
-    reveal();
+    if (lang === 'es') { apply(); reveal(); }
+    else loadData(function () { apply(); reveal(); });
     // Traducir también lo que la página agrega después (carrusel, historias, blog).
     new MutationObserver(function (ms) {
       if (lang === 'es') return;
