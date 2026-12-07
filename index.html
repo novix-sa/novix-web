@@ -750,6 +750,10 @@
   .quote .who strong{display:block;font-weight:600;}
   .quote .who span{color:var(--gray);}
   @media (max-width:720px){.quotes{grid-template-columns:1fr;}.quote{padding:26px;}}
+  /* ---------- tira de logos de clientes (más grande) ---------- */
+  .marquee-track .logo-item{height:90px;padding:0 34px;}
+  .marquee-track img{height:78px;max-width:190px;}
+  @media (max-width:720px){.marquee-track .logo-item{height:72px;padding:0 24px;}.marquee-track img{height:62px;max-width:150px;}}
   /* ---------- tipografía (guía Novix) ---------- */
   /* El formulario de Clientify agrega body{font-family:Poppins !important;color:#525252;font-size:14px}: lo anulamos. */
   html body{font-family:'Inter',Helvetica,Arial,sans-serif !important;color:var(--ink);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
